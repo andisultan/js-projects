@@ -1,0 +1,13 @@
+<section>
+  <h1 class="text-2xl font-bold mb-6">All Products</h1>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    @for (product of products(); track product.id) {
+      <app-product-item [product]="product" />
+    } @empty {
+      <p class="col-span-full text-center text-gray-500">
+        Tidak ada produk.
+      </p>
+    }
+  </div>
+</section>

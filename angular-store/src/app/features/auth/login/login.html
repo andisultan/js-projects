@@ -1,0 +1,74 @@
+<div class="bg-white rounded-xl shadow-lg p-8">
+  <div class="text-center mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Welcome Back</h1>
+    <p class="text-gray-500 mt-2">Login to your account</p>
+  </div>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <!-- Username -->
+    <div class="mb-5">
+      <label for="username" class="block text-sm font-medium text-gray-700 mb-2"> Username </label>
+
+      <input
+        id="username"
+        type="text"
+        formControlName="username"
+        placeholder="Enter your username"
+        class="w-full px-4 py-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+        [class.border-red-500]="
+                    loginForm.controls.username.invalid &&
+                    loginForm.controls.username.touched
+                "
+      />
+
+      @if (loginForm.controls.username.touched && loginForm.controls.username.hasError('required'))
+      {
+      <p class="text-red-500 text-xs mt-1">Username wajib diisi.</p>
+      }
+    </div>
+
+    <!-- Password -->
+    <div class="mb-5">
+      <label for="password" class="block text-sm font-medium text-gray-700 mb-2"> Password </label>
+
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        placeholder="Enter your password"
+        class="w-full px-4 py-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+        [class.border-red-500]="
+                    loginForm.controls.password.invalid &&
+                    loginForm.controls.password.touched
+                "
+      />
+
+      @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required'))
+      {
+      <p class="text-red-500 text-xs mt-1">Password wajib diisi.</p>
+      } @if (loginForm.controls.password.touched &&
+      loginForm.controls.password.hasError('minlength')) {
+      <p class="text-red-500 text-xs mt-1">Password minimal 6 karakter.</p>
+      }
+    </div>
+
+    <!-- Error API -->
+    @if (errorMsg()) {
+    <div class="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-5">{{ errorMsg() }}</div>
+    }
+
+    <!-- Submit -->
+    <button
+      type="submit"
+      [disabled]="loading()"
+      class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+    >
+      @if (loading()) { Please wait... } @else { Login }
+    </button>
+  </form>
+
+  <p class="text-center text-sm text-gray-500 mt-6">
+    Don't have an account?
+    <a [routerLink]="['/register']" class="text-blue-600 font-medium hover:underline"> Register </a>
+  </p>
+</div>

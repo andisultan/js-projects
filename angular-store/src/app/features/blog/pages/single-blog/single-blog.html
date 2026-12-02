@@ -1,0 +1,122 @@
+<section class="mx-auto max-w-4xl py-10 px-4">
+  <!-- Back Navigation -->
+  <a
+    routerLink="/blog"
+    class="mb-8 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600"
+  >
+    <span aria-hidden="true">←</span>
+    Back to Blog
+  </a>
+
+  <!-- Loading Skeleton -->
+  @if (isLoading()) {
+  <article class="animate-pulse" aria-busy="true" aria-label="Loading article">
+    <!-- Tags Skeleton -->
+    <div class="mb-5 flex gap-2" aria-hidden="true">
+      <div class="h-6 w-16 rounded-full bg-gray-200"></div>
+      <div class="h-6 w-20 rounded-full bg-gray-200"></div>
+      <div class="h-6 w-14 rounded-full bg-gray-200"></div>
+    </div>
+
+    <!-- Title Skeleton -->
+    <div class="space-y-3" aria-hidden="true">
+      <div class="h-10 w-full rounded bg-gray-200 md:h-12"></div>
+      <div class="h-10 w-3/4 rounded bg-gray-200 md:h-12"></div>
+    </div>
+
+    <!-- Article Meta Skeleton -->
+    <div class="mt-5 flex gap-4 border-b border-gray-200 pb-6" aria-hidden="true">
+      <div class="h-4 w-20 rounded bg-gray-200"></div>
+      <div class="h-4 w-16 rounded bg-gray-200"></div>
+      <div class="h-4 w-16 rounded bg-gray-200"></div>
+    </div>
+
+    <!-- Cover Skeleton -->
+    <div class="mt-8 aspect-video rounded-xl bg-gray-200"></div>
+
+    <!-- Content Skeleton -->
+    <div class="mt-10 space-y-3" aria-hidden="true">
+      <div class="h-4 w-full rounded bg-gray-200"></div>
+      <div class="h-4 w-full rounded bg-gray-200"></div>
+      <div class="h-4 w-full rounded bg-gray-200"></div>
+      <div class="h-4 w-5/6 rounded bg-gray-200"></div>
+      <div class="h-4 w-full rounded bg-gray-200"></div>
+      <div class="h-4 w-2/3 rounded bg-gray-200"></div>
+    </div>
+
+    <!-- Reactions Skeleton -->
+    <div class="mt-10 flex gap-6 border-t border-gray-200 pt-6" aria-hidden="true">
+      <div class="h-4 w-24 rounded bg-gray-200"></div>
+      <div class="h-4 w-24 rounded bg-gray-200"></div>
+    </div>
+  </article>
+  }
+
+  <!-- Error -->
+  @else if (error()) {
+  <div class="py-10 text-center" role="alert">
+    <p class="mb-4 text-red-500">{{ error() }}</p>
+
+    <button
+      (click)="loadPost()"
+      class="rounded-lg bg-blue-600 px-5 py-2 text-white transition-colors hover:bg-blue-700"
+    >
+      Try Again
+    </button>
+  </div>
+  }
+
+  <!-- Article -->
+  @else if (post(); as article) {
+  <article>
+    <!-- Tags -->
+    @if (article.tags.length > 0) {
+    <div class="mb-5 flex flex-wrap gap-2" aria-label="Article tags">
+      @for (tag of article.tags; track tag) {
+      <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600">
+        {{ tag }}
+      </span>
+      }
+    </div>
+    }
+
+    <!-- Title -->
+    <h1 class="text-3xl font-bold leading-tight text-gray-900 md:text-5xl">{{ article.title }}</h1>
+
+    <!-- Article Meta -->
+    <div
+      class="mt-5 flex flex-wrap items-center gap-4 border-b border-gray-200 pb-6 text-sm text-gray-500"
+      aria-label="Article information"
+    >
+      <span>Author #{{ article.userId }}</span>
+      <span>{{ article.views }} views</span>
+      <span>{{ article.reactions.likes }} likes</span>
+    </div>
+
+    <!-- Cover Placeholder -->
+    <div
+      class="mt-8 flex aspect-video items-center justify-center rounded-xl bg-gray-100"
+      role="img"
+      [attr.aria-label]="'Placeholder cover for ' + article.title"
+    >
+      <span class="text-6xl font-bold text-gray-300" aria-hidden="true">
+        {{ article.title.charAt(0) }}
+      </span>
+    </div>
+
+    <!-- Content -->
+    <div class="mt-10">
+      <p class="whitespace-pre-line text-base leading-8 text-gray-700">{{ article.body }}</p>
+    </div>
+
+    <!-- Reactions -->
+    <div
+      class="mt-10 flex items-center gap-6 border-t border-gray-200 pt-6 text-sm text-gray-500"
+      aria-label="Article reactions"
+    >
+      <span>👍 {{ article.reactions.likes }} Likes</span>
+      <span>👎 {{ article.reactions.dislikes }} Dislikes</span>
+    </div>
+  </article>
+  }
+</section>

@@ -1,0 +1,54 @@
+<header class="py-4 mb-4 shadow sticky top-0 z-50 bg-white">
+  <div class="max-w-325 m-auto px-6 flex items-center justify-between gap-6">
+    <a [routerLink]="['/']" class="text-2xl font-black">Online Store</a>
+    <input
+      [(ngModel)]="searchQuery"
+      class="border border-gray-300 rounded-md p-3 flex-1"
+      type="search"
+      name="search"
+      placeholder="Search by title"
+    />
+    <nav class="inline-flex items-center gap-3">
+      <a appButton [variant]="'secondary'">
+        <svg lucideShoppingBag [size]="20"></svg>
+        <span class="ml-2 rounded-full bg-black px-2 py-1 text-xs text-white">
+          {{ totalItems() }}
+        </span>
+      </a>
+      <a appButton [routerLink]="['/login']"> Sign in <svg lucideUser [size]="20"></svg></a>
+    </nav>
+  </div>
+</header>
+<main class="max-w-325 m-auto px-6 py-8">
+  <router-outlet />
+</main>
+<footer class="bg-gray-900 text-gray-400 py-8 text-sm">
+  <div class="max-w-325 m-auto px-6">
+    <div class="grid grid-cols-3">
+      <div class="py-4">
+        <p class="text-3xl font-black text-white">Online Store</p>
+        <p>This site just for fun!</p>
+      </div>
+      <nav class="flex flex-col gap-3">
+        <h3 class="text-xl font-bold">Main Menu</h3>
+        <a [routerLink]="['/blog']" class="hover:text-white transition">Blog</a>
+        <a [routerLink]="['/']" class="hover:text-white transition">Shop</a>
+      </nav>
+      <nav class="flex flex-col gap-3">
+        <h3 class="text-xl font-bold">Company</h3>
+        <a [routerLink]="['/blog']" class="hover:text-white transition">About</a>
+        <a [routerLink]="['/']" class="hover:text-white transition">Terms and Condition</a>
+        <a [routerLink]="['/']" class="hover:text-white transition">Privacy Policy</a>
+      </nav>
+    </div>
+    <div class="border-t flex items-center justify-between border-gray-700 mt-8 pt-8">
+      <p>Copyright &copy; {{ currentYear }}. All right reserved.</p>
+      <div class="flex gap-4">
+        <a href="#" class="hover:text-white transition">Linkedin</a>
+        <a href="#" class="hover:text-white transition">Facebook</a>
+        <a href="#" class="hover:text-white transition">Instagram</a>
+        <a href="#" class="hover:text-white transition">Youtube</a>
+      </div>
+    </div>
+  </div>
+</footer>

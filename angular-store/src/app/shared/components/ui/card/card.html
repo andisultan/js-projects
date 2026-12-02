@@ -1,0 +1,17 @@
+<div class="card">
+  @if (imageUrl()) {
+    <img [src]="imageUrl()" [alt]="title()" class="card-img" />
+  }
+  <div class="card-body">
+    @if (title()) {
+      <h3 class="card-title">{{ title() }}</h3>
+    }
+    
+    @if (subTitle()) {
+      <p class="card-subtitle">{{ subTitle() }}</p>
+    }
+    <div class="card-content">
+      <ng-content />
+    </div>
+  </div>
+</div>
