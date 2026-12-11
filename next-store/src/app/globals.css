@@ -3,3 +3,8 @@
 html {
     scroll-behavior: smooth;
 }
+
+button,
+a {
+    cursor: pointer;
+}
