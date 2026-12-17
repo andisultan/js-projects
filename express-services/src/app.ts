@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
 
+import authRouter from "./modules/auth/auth.route.js";
 import productRoutes from "./modules/products/product.route.js";
 
 import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
@@ -30,6 +31,7 @@ app.get("/health", (_req, res) => {
 });
 
 // API routes
+app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRoutes);
 
 // 404 handler

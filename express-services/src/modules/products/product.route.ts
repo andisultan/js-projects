@@ -1,58 +1,59 @@
 import { Router } from "express";
 import { productController } from "./product.controller.js";
-
+import { authenticate } from "../../middlewares/auth.middleware.js";
 import {
   createProductSchema,
   updateProductSchema,
   productParamsSchema,
   productQuerySchema,
 } from "./product.validation.js";
-
 import { validate } from "../../middlewares/validate.middleware.js";
 
 const router = Router();
 
-// GET /products
+// Public routes
+
 router.get(
   "/",
   validate(productQuerySchema, "query"),
   productController.getAllProducts,
 );
 
-// GET /products/:id
 router.get(
   "/:id",
-  validate(productParamsSchema, "params"),
+  validate(productParamsSchema, "params", "validatedParams"),
   productController.getProductById,
 );
 
-// POST /products
+// Protected routes
+
 router.post(
   "/",
+  authenticate,
   validate(createProductSchema, "body"),
   productController.createProduct,
 );
 
-// PATCH /products/:id
 router.patch(
   "/:id",
+  authenticate,
   validate(productParamsSchema, "params", "validatedParams"),
   validate(updateProductSchema, "body"),
   productController.updateProduct,
 );
 
-// PUT /products/:id
 router.put(
   "/:id",
+  authenticate,
   validate(productParamsSchema, "params", "validatedParams"),
   validate(createProductSchema, "body"),
   productController.replaceProduct,
 );
 
-// DELETE /products/:id
 router.delete(
   "/:id",
-  validate(productParamsSchema, "params"),
+  authenticate,
+  validate(productParamsSchema, "params", "validatedParams"),
   productController.deleteProduct,
 );
 
