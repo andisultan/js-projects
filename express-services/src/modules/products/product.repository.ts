@@ -1,3 +1,7 @@
+import { Prisma } from "../../generated/prisma/client.js";
+import type { Product as PrismaProduct } from "../../generated/prisma/client.js";
+import { prisma } from "../../lib/prisma.js";
+
 import type {
   Product,
   CreateProductInput,
@@ -5,127 +9,135 @@ import type {
   ProductQuery,
 } from "./product.types.js";
 
-const products: Product[] = [
-  {
-    id: "1",
-    name: "MacBook Pro",
-    price: 25000000,
-    stock: 10,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: "2",
-    name: "iPhone 17",
-    price: 18000000,
-    stock: 15,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: "3",
-    name: "iPad Pro",
-    price: 15000000,
-    stock: 8,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-];
+// Convert Prisma Decimal into JavaScript number
+function toProduct(product: PrismaProduct): Product {
+  return {
+    ...product,
+    price: Number(product.price),
+  };
+}
 
-export const productRepository = {
-  findAll(query: ProductQuery) {
-    const { page, limit, search, sortBy, order } = query;
+// Check whether a Prisma error means record not found
+function isRecordNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2025"
+  );
+}
 
-    let result = [...products];
+// GET products with filtering, sorting, and pagination
+async function findAll(query: ProductQuery) {
+  const where: Prisma.ProductWhereInput = query.search
+    ? {
+        name: {
+          contains: query.search,
+          mode: "insensitive",
+        },
+      }
+    : {};
 
-    if (search) {
-      result = result.filter((product) =>
-        product.name.toLowerCase().includes(search.toLowerCase()),
-      );
+  const orderBy: Prisma.ProductOrderByWithRelationInput = {
+    [query.sortBy]: query.order,
+  };
+
+  const skip = (query.page - 1) * query.limit;
+
+  const [products, total] = await prisma.$transaction([
+    prisma.product.findMany({
+      where,
+      orderBy,
+      skip,
+      take: query.limit,
+    }),
+    prisma.product.count({ where }),
+  ]);
+
+  return {
+    products: products.map(toProduct),
+    total,
+  };
+}
+
+// GET product by ID
+async function findById(id: string): Promise<Product | null> {
+  const product = await prisma.product.findUnique({
+    where: { id },
+  });
+
+  return product ? toProduct(product) : null;
+}
+
+// CREATE product
+async function create(
+  input: CreateProductInput,
+): Promise<Product> {
+  const product = await prisma.product.create({
+    data: input,
+  });
+
+  return toProduct(product);
+}
+
+// PATCH product partially
+async function update(
+  id: string,
+  input: UpdateProductInput,
+): Promise<Product | null> {
+  try {
+    const product = await prisma.product.update({
+      where: { id },
+      data: input,
+    });
+
+    return toProduct(product);
+  } catch (error) {
+    if (isRecordNotFound(error)) {
+      return null;
     }
 
-    result.sort((a, b) => {
-      const first = a[sortBy];
-      const second = b[sortBy];
+    throw error;
+  }
+}
 
-      const comparison =
-        first instanceof Date && second instanceof Date
-          ? first.getTime() - second.getTime()
-          : typeof first === "string" && typeof second === "string"
-            ? first.localeCompare(second)
-            : Number(first) - Number(second);
-
-      return order === "asc" ? comparison : -comparison;
+// PUT product completely
+async function replace(
+  id: string,
+  input: CreateProductInput,
+): Promise<Product | null> {
+  try {
+    const product = await prisma.product.update({
+      where: { id },
+      data: {
+        name: input.name,
+        price: input.price,
+        stock: input.stock,
+      },
     });
 
-    const total = result.length;
-    const startIndex = (page - 1) * limit;
+    return toProduct(product);
+  } catch (error) {
+    if (isRecordNotFound(error)) {
+      return null;
+    }
 
-    return {
-      data: result.slice(startIndex, startIndex + limit),
-      total,
-    };
-  },
+    throw error;
+  }
+}
 
-  findById(id: string) {
-    return products.find((product) => product.id === id);
-  },
+// DELETE product
+async function remove(id: string): Promise<boolean> {
+  const result = await prisma.product.deleteMany({
+    where: { id },
+  });
 
-  create(input: CreateProductInput) {
-    const now = new Date();
+  return result.count > 0;
+}
 
-    const product: Product = {
-      id: crypto.randomUUID(),
-      ...input,
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    products.push(product);
-
-    return product;
-  },
-
-  update(id: string, input: UpdateProductInput) {
-    const product = products.find((item) => item.id === id);
-
-    if (!product) return undefined;
-
-    Object.assign(product, input, {
-      updatedAt: new Date(),
-    });
-
-    return product;
-  },
-
-  replace(id: string, input: CreateProductInput) {
-    const index = products.findIndex((item) => item.id === id);
-
-    if (index === -1) return undefined;
-
-    const existing = products[index];
-
-    if (!existing) return undefined;
-
-    const updated: Product = {
-      id,
-      ...input,
-      createdAt: existing.createdAt,
-      updatedAt: new Date(),
-    };
-
-    products[index] = updated;
-
-    return updated;
-  },
-
-  delete(id: string) {
-    const index = products.findIndex((item) => item.id === id);
-
-    if (index === -1) return false;
-
-    products.splice(index, 1);
-
-    return true;
-  },
+export const productRepository = {
+  findAll,
+  findById,
+  create,
+  update,
+  replace,
+  remove,
 };

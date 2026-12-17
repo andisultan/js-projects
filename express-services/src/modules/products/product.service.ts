@@ -1,6 +1,7 @@
 import { AppError } from "../../common/errors/app-error.js";
 import { createPaginationMeta } from "../../common/utils/pagination.util.js";
 import { productRepository } from "./product.repository.js";
+
 import type {
   CreateProductInput,
   UpdateProductInput,
@@ -8,11 +9,11 @@ import type {
 } from "./product.types.js";
 
 export const productService = {
-  getAllProducts(query: ProductQuery) {
-    const result = productRepository.findAll(query);
+  async getAllProducts(query: ProductQuery) {
+    const result = await productRepository.findAll(query);
 
     return {
-      products: result.data,
+      products: result.products,
       pagination: createPaginationMeta({
         page: query.page,
         limit: query.limit,
@@ -21,8 +22,8 @@ export const productService = {
     };
   },
 
-  getProductById(id: string) {
-    const product = productRepository.findById(id);
+  async getProductById(id: string) {
+    const product = await productRepository.findById(id);
 
     if (!product) {
       throw new AppError(
@@ -35,12 +36,12 @@ export const productService = {
     return product;
   },
 
-  createProduct(input: CreateProductInput) {
+  async createProduct(input: CreateProductInput) {
     return productRepository.create(input);
   },
 
-  updateProduct(id: string, input: UpdateProductInput) {
-    const product = productRepository.update(id, input);
+  async updateProduct(id: string, input: UpdateProductInput) {
+    const product = await productRepository.update(id, input);
 
     if (!product) {
       throw new AppError(
@@ -53,8 +54,8 @@ export const productService = {
     return product;
   },
 
-  replaceProduct(id: string, input: CreateProductInput) {
-    const product = productRepository.replace(id, input);
+  async replaceProduct(id: string, input: CreateProductInput) {
+    const product = await productRepository.replace(id, input);
 
     if (!product) {
       throw new AppError(
@@ -67,8 +68,8 @@ export const productService = {
     return product;
   },
 
-  deleteProduct(id: string) {
-    const deleted = productRepository.delete(id);
+  async deleteProduct(id: string) {
+    const deleted = await productRepository.remove(id);
 
     if (!deleted) {
       throw new AppError(

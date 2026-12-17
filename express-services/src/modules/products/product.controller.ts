@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { sendSuccess } from "../../common/utils/response.util.js";
 import { productService } from "./product.service.js";
+
 import type {
   CreateProductDTO,
   UpdateProductDTO,
@@ -8,13 +9,10 @@ import type {
 } from "./product.validation.js";
 
 export const productController = {
-  getAllProducts: ((
-    _req,
-    res,
-  ) => {
+  // GET /api/v1/products
+  getAllProducts: (async (_req, res) => {
     const query = res.locals.validated as ProductQueryDTO;
-
-    const result = productService.getAllProducts(query);
+    const result = await productService.getAllProducts(query);
 
     sendSuccess(res, {
       message: "Products retrieved successfully",
@@ -23,13 +21,10 @@ export const productController = {
     });
   }) satisfies RequestHandler,
 
-  getProductById: ((
-    _req,
-    res,
-  ) => {
+  // GET /api/v1/products/:id
+  getProductById: (async (_req, res) => {
     const { id } = res.locals.validated as { id: string };
-
-    const product = productService.getProductById(id);
+    const product = await productService.getProductById(id);
 
     sendSuccess(res, {
       message: "Product retrieved successfully",
@@ -37,13 +32,10 @@ export const productController = {
     });
   }) satisfies RequestHandler,
 
-  createProduct: ((
-    _req,
-    res,
-  ) => {
+  // POST /api/v1/products
+  createProduct: (async (_req, res) => {
     const body = res.locals.validated as CreateProductDTO;
-
-    const product = productService.createProduct(body);
+    const product = await productService.createProduct(body);
 
     sendSuccess(res, {
       statusCode: 201,
@@ -52,14 +44,11 @@ export const productController = {
     });
   }) satisfies RequestHandler,
 
-  updateProduct: ((
-    _req,
-    res,
-  ) => {
+  // PATCH /api/v1/products/:id
+  updateProduct: (async (_req, res) => {
     const { id } = res.locals.validatedParams as { id: string };
     const body = res.locals.validated as UpdateProductDTO;
-
-    const product = productService.updateProduct(id, body);
+    const product = await productService.updateProduct(id, body);
 
     sendSuccess(res, {
       message: "Product updated successfully",
@@ -67,14 +56,11 @@ export const productController = {
     });
   }) satisfies RequestHandler,
 
-  replaceProduct: ((
-    _req,
-    res,
-  ) => {
+  // PUT /api/v1/products/:id
+  replaceProduct: (async (_req, res) => {
     const { id } = res.locals.validatedParams as { id: string };
     const body = res.locals.validated as CreateProductDTO;
-
-    const product = productService.replaceProduct(id, body);
+    const product = await productService.replaceProduct(id, body);
 
     sendSuccess(res, {
       message: "Product replaced successfully",
@@ -82,13 +68,11 @@ export const productController = {
     });
   }) satisfies RequestHandler,
 
-  deleteProduct: ((
-    _req,
-    res,
-  ) => {
-    const { id } = res.locals.validated as { id: string };
+  // DELETE /api/v1/products/:id
+  deleteProduct: (async (_req, res) => {
+    const { id } = res.locals.validatedParams as { id: string };
 
-    productService.deleteProduct(id);
+    await productService.deleteProduct(id);
 
     // HTTP 204 must not contain a response body.
     res.status(204).send();

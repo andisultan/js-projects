@@ -13,7 +13,7 @@ export const updateProductSchema = createProductSchema
   });
 
 export const productParamsSchema = z.object({
-  id: z.string().min(1),
+  id: z.uuid("Invalid product ID"),
 });
 
 export const productQuerySchema = z.object({
