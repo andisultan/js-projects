@@ -6,6 +6,7 @@ import compression from "compression";
 // Routes modules
 import authRouter from "./modules/auth/auth.route.js";
 import productRoutes from "./modules/products/product.route.js";
+import healthRoutes from "./modules/health/health.route.js";
 
 // Middlewares
 import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
@@ -28,12 +29,7 @@ app.use(compression());
 app.use(httpLogger);
 
 // Health check
-app.get("/health", (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "API is running",
-  });
-});
+app.use("/health", healthRoutes);
 
 // API rate limiting
 app.use("/api/v1", apiLimiter);
@@ -51,7 +47,6 @@ app.use(
 // API routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRoutes);
-
 // 404 handler
 app.use(notFoundHandler);
 
