@@ -5,6 +5,7 @@ import { authorize } from "../../middlewares/authorize.middleware.js";
 import {
   createProductSchema,
   updateProductSchema,
+  replaceProductSchema,
   productParamsSchema,
   productQuerySchema,
 } from "./product.validation.js";
@@ -48,7 +49,7 @@ router.put(
   authenticate,
   authorize("ADMIN"),
   validate(productParamsSchema, "params", "validatedParams"),
-  validate(createProductSchema, "body"),
+  validate(replaceProductSchema, "body"),
   productController.replaceProduct,
 );
 

@@ -181,8 +181,6 @@ describe("API Integration Tests", () => {
       const detailResponse = await request(app)
         .get(`/api/v1/products/${productId}`);
 
-      console.log("DETAIL RESPONSE:", detailResponse.body);
-
       expect(detailResponse.status).toBe(200);
 
       // 4. Update product
@@ -191,24 +189,106 @@ describe("API Integration Tests", () => {
         .set("Authorization", `Bearer ${accessToken}`)
         .send({
           price: 850000,
-          stock: 15,
         });
 
       expect(updateResponse.status).toBe(200);
+      expect(updateResponse.body.data.price).toBe(850000);
+      expect(updateResponse.body.data.stock).toBe(10);
 
-      // 5. Delete product
+      // 5. Reject stock update through PATCH
+      const invalidUpdateResponse = await request(app)
+        .patch(`/api/v1/products/${productId}`)
+        .set("Authorization", `Bearer ${accessToken}`)
+        .send({
+          stock: 15,
+        });
+
+      expect(invalidUpdateResponse.status).toBe(400);
+
+      // Verify stock remains unchanged
+      const unchangedProduct = await prisma.product.findUnique({
+        where: { id: productId },
+      });
+
+      expect(unchangedProduct?.stock).toBe(10);
+
+      // 6. Delete product
       const deleteResponse = await request(app)
         .delete(`/api/v1/products/${productId}`)
         .set("Authorization", `Bearer ${accessToken}`);
 
       expect(deleteResponse.status).toBe(204);
 
-      // 6. Verify product no longer exists
+      // 7. Verify product no longer exists
       const deletedProduct = await prisma.product.findUnique({
         where: { id: productId },
       });
 
       expect(deletedProduct).toBeNull();
+    });
+
+    it("should reject stock updates through PATCH", async () => {
+      const token = await createAdminToken();
+      const product = await createTestProduct(10);
+
+      const response = await request(app)
+        .patch(`/api/v1/products/${product.id}`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+          stock: 100,
+        });
+
+      expect(response.status).toBe(400);
+
+      const updatedProduct = await prisma.product.findUnique({
+        where: { id: product.id },
+      });
+
+      expect(updatedProduct?.stock).toBe(10);
+    });
+
+    it("should reject stock updates through PUT", async () => {
+      const token = await createAdminToken();
+      const product = await createTestProduct(10);
+
+      const response = await request(app)
+        .put(`/api/v1/products/${product.id}`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+          name: "Updated Product",
+          price: 200000,
+          stock: 100,
+        });
+
+      expect(response.status).toBe(400);
+
+      const updatedProduct = await prisma.product.findUnique({
+        where: { id: product.id },
+      });
+
+      expect(updatedProduct?.stock).toBe(10);
+    });
+
+    it("should reject PATCH when stock is included with valid fields", async () => {
+      const token = await createAdminToken();
+      const product = await createTestProduct(10);
+
+      const response = await request(app)
+        .patch(`/api/v1/products/${product.id}`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+          name: "Updated Product",
+          stock: 100,
+        });
+
+      expect(response.status).toBe(400);
+
+      const updatedProduct = await prisma.product.findUnique({
+        where: { id: product.id },
+      });
+
+      expect(updatedProduct?.name).toBe("Test Stock Product");
+      expect(updatedProduct?.stock).toBe(10);
     });
   });
 
