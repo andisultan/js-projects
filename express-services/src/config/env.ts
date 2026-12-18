@@ -30,6 +30,10 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .optional(),
+
+  CORS_ORIGINS: z
+    .string()
+    .default("http://localhost:3000"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
