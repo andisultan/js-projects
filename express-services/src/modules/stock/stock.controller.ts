@@ -2,11 +2,7 @@ import type { RequestHandler } from "express";
 import { StockMovementType } from "../../generated/prisma/client.js";
 import { sendSuccess } from "../../common/utils/response.util.js";
 import { stockService } from "./stock.service.js";
-
-import type {
-  StockParamsDTO,
-  AdjustStockDTO,
-} from "./stock.validation.js";
+import type { StockParamsDTO, AdjustStockDTO, StockHistoryQueryDTO } from "./stock.validation.js";
 
 export const stockController = {
   // POST /products/:id/stock/in
@@ -46,4 +42,20 @@ export const stockController = {
       data: result,
     });
   }) satisfies RequestHandler,
+
+  getHistory: (async (_req, res) => {
+    const { id } = res.locals.validatedParams as StockParamsDTO;
+    const query = res.locals.validated as StockHistoryQueryDTO;
+
+    const result = await stockService.getHistory({
+        productId: id,
+        query,
+    });
+
+    sendSuccess(res, {
+        message: "Stock history retrieved successfully",
+        data: result.items,
+        pagination: result.pagination,
+    });
+    }) satisfies RequestHandler,
 };

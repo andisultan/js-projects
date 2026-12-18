@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { stockController } from "./stock.controller.js";
-import { stockParamsSchema, adjustStockSchema } from "./stock.validation.js";
+import { stockParamsSchema, adjustStockSchema, stockHistoryQuerySchema } from "./stock.validation.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import { authenticate } from "../../middlewares/auth.middleware.js";
 import { authorize } from "../../middlewares/authorize.middleware.js";
@@ -22,6 +22,13 @@ router.post(
   validate(stockParamsSchema, "params", "validatedParams"),
   validate(adjustStockSchema, "body"),
   stockController.stockOut,
+);
+
+router.get(
+  "/:id/stock/history",
+  validate(stockParamsSchema, "params", "validatedParams"),
+  validate(stockHistoryQuerySchema, "query"),
+  stockController.getHistory,
 );
 
 export default router;

@@ -1,7 +1,7 @@
 import { StockMovementType, type Product as PrismaProduct } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import type { Product } from "../products/product.types.js";
-import type { AdjustStockInput } from "./stock.types.js";
+import type { AdjustStockInput, StockHistoryFilter } from "./stock.types.js";
 
 // Convert Prisma Decimal into JavaScript number
 function toProduct(product: PrismaProduct): Product {
@@ -78,6 +78,60 @@ async function adjustStock(input: AdjustStockInput) {
   });
 }
 
+async function findHistory(input: StockHistoryFilter) {
+  const { productId, query } = input;
+  const { page, limit, type, order } = query;
+
+  // Check whether product exists
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { id: true },
+  });
+
+  if (!product) {
+    return {
+      success: false as const,
+      reason: "PRODUCT_NOT_FOUND" as const,
+    };
+  }
+
+  const where = {
+    productId,
+    ...(type ? { type } : {}),
+  };
+
+  const skip = (page - 1) * limit;
+
+  // Retrieve history and total count
+  const [movements, total] = await prisma.$transaction([
+    prisma.stockMovement.findMany({
+      where,
+      orderBy: {
+        createdAt: order,
+      },
+      skip,
+      take: limit,
+    }),
+    prisma.stockMovement.count({
+      where,
+    }),
+  ]);
+
+  return {
+    success: true as const,
+    data: {
+      items: movements,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    },
+  };
+}
+
 export const stockRepository = {
   adjustStock,
+  findHistory
 };

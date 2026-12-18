@@ -1,6 +1,6 @@
 import { AppError } from "../../common/errors/app-error.js";
 import { stockRepository } from "./stock.repository.js";
-import type { AdjustStockInput } from "./stock.types.js";
+import type { AdjustStockInput, StockHistoryFilter } from "./stock.types.js";
 
 export const stockService = {
   async adjustStock(input: AdjustStockInput) {
@@ -31,5 +31,19 @@ export const stockService = {
     }
 
     return result;
+  },
+
+  async getHistory(input: StockHistoryFilter) {
+    const result = await stockRepository.findHistory(input);
+
+    if (!result.success) {
+      throw new AppError(
+        "Product not found",
+        404,
+        "PRODUCT_NOT_FOUND",
+      );
+    }
+
+    return result.data;
   },
 };

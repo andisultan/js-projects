@@ -6,3 +6,15 @@ export interface AdjustStockInput {
   quantity: number;
   note?: string;
 }
+
+export interface StockHistoryQuery {
+  page: number;
+  limit: number;
+  type?: StockMovementType;
+  order: "asc" | "desc";
+}
+
+export interface StockHistoryFilter {
+  productId: string;
+  query: StockHistoryQuery;
+}

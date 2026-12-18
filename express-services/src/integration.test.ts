@@ -459,5 +459,87 @@ describe("API Integration Tests", () => {
 
       expect(movementCount).toBe(0);
     });
+
+    it("should retrieve stock history with pagination", async () => {
+      const token = await createAdminToken();
+      const product = await createTestProduct(0);
+
+      // Create stock IN
+      await request(app)
+        .post(`/api/v1/products/${product.id}/stock/in`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+          quantity: 20,
+          note: "Initial stock",
+        });
+
+      // Create stock OUT
+      await request(app)
+        .post(`/api/v1/products/${product.id}/stock/out`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+          quantity: 5,
+          note: "Customer order",
+        });
+
+      const response = await request(app)
+        .get(`/api/v1/products/${product.id}/stock/history?page=1&limit=10`)
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.data).toHaveLength(2);
+
+      expect(response.body.meta.pagination.total).toBe(2);
+      expect(response.body.meta.pagination.page).toBe(1);
+      expect(response.body.meta.pagination.limit).toBe(10);
+      expect(response.body.meta.pagination.totalPages).toBe(1);
+    });
+
+    it("should filter stock history by movement type", async () => {
+      const token = await createAdminToken();
+      const product = await createTestProduct(0);
+
+      await request(app)
+        .post(`/api/v1/products/${product.id}/stock/in`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({ quantity: 20 });
+
+      await request(app)
+        .post(`/api/v1/products/${product.id}/stock/out`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({ quantity: 5 });
+
+      const response = await request(app)
+        .get(`/api/v1/products/${product.id}/stock/history?type=IN`)
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.data).toHaveLength(1);
+      expect(response.body.data[0].type).toBe("IN");
+      expect(response.body.meta.pagination.total).toBe(1);
+    });
+
+    it("should return 404 when retrieving history for a missing product", async () => {
+      const token = await createAdminToken();
+      const productId = randomUUID();
+
+      const response = await request(app)
+        .get(`/api/v1/products/${productId}/stock/history`)
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe("PRODUCT_NOT_FOUND");
+    });
+
+    it("should reject invalid stock history query parameters", async () => {
+      const token = await createAdminToken();
+      const product = await createTestProduct(0);
+
+      const response = await request(app)
+        .get(`/api/v1/products/${product.id}/stock/history?page=0&limit=500`)
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(response.status).toBe(400);
+    });
   });
 });
