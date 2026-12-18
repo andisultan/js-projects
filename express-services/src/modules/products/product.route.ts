@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { productController } from "./product.controller.js";
 import { authenticate } from "../../middlewares/auth.middleware.js";
+import { authorize } from "../../middlewares/authorize.middleware.js";
 import {
   createProductSchema,
   updateProductSchema,
@@ -12,7 +13,6 @@ import { validate } from "../../middlewares/validate.middleware.js";
 const router = Router();
 
 // Public routes
-
 router.get(
   "/",
   validate(productQuerySchema, "query"),
@@ -25,11 +25,11 @@ router.get(
   productController.getProductById,
 );
 
-// Protected routes
-
+// Protected routes - ADMIN only
 router.post(
   "/",
   authenticate,
+  authorize("ADMIN"),
   validate(createProductSchema, "body"),
   productController.createProduct,
 );
@@ -37,6 +37,7 @@ router.post(
 router.patch(
   "/:id",
   authenticate,
+  authorize("ADMIN"),
   validate(productParamsSchema, "params", "validatedParams"),
   validate(updateProductSchema, "body"),
   productController.updateProduct,
@@ -45,6 +46,7 @@ router.patch(
 router.put(
   "/:id",
   authenticate,
+  authorize("ADMIN"),
   validate(productParamsSchema, "params", "validatedParams"),
   validate(createProductSchema, "body"),
   productController.replaceProduct,
@@ -53,6 +55,7 @@ router.put(
 router.delete(
   "/:id",
   authenticate,
+  authorize("ADMIN"),
   validate(productParamsSchema, "params", "validatedParams"),
   productController.deleteProduct,
 );
