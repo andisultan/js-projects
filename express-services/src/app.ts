@@ -9,6 +9,7 @@ import productRoutes from "./modules/products/product.route.js";
 import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
 import { notFoundHandler } from "./middlewares/not-found.middleware.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
+import { httpLogger } from "./middlewares/logger.middleware.js";
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use(cors());
 app.use(compression());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(httpLogger);
 
 // Health check
 app.get("/health", (_req, res) => {

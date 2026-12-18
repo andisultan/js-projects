@@ -25,4 +25,14 @@ export const authRepository = {
       where: { email },
     });
   },
+
+  async findById(id: string) {
+    return prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        role: true,
+      },
+    });
+  },
 };
