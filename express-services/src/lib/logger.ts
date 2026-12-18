@@ -1,9 +1,8 @@
 import pino from "pino";
-
-const isProduction = process.env.NODE_ENV === "production";
+import { env } from "../config/env.js";
 
 export const logger = pino({
-  level: process.env.LOG_LEVEL ?? (isProduction ? "info" : "debug"),
+  level: env.LOG_LEVEL ?? (env.NODE_ENV === "production" ? "info" : "debug"),
 
   redact: {
     paths: [
@@ -17,14 +16,15 @@ export const logger = pino({
     censor: "[REDACTED]",
   },
 
-  transport: isProduction
-    ? undefined
-    : {
-        target: "pino-pretty",
-        options: {
-          colorize: true,
-          translateTime: "SYS:standard",
-          ignore: "pid,hostname",
+  transport:
+    env.NODE_ENV === "production"
+      ? undefined
+      : {
+          target: "pino-pretty",
+          options: {
+            colorize: true,
+            translateTime: "SYS:standard",
+            ignore: "pid,hostname",
+          },
         },
-      },
 });

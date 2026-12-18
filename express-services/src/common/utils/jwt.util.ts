@@ -1,13 +1,6 @@
-import "dotenv/config";
 import jwt, { type SignOptions } from "jsonwebtoken";
+import { env } from "../../config/env.js";
 import type { UserRole } from "../../generated/prisma/client.js";
-
-const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN ?? "15m";
-
-if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET is not defined");
-}
 
 interface AccessTokenPayload {
   id: string;
@@ -18,26 +11,20 @@ function isUserRole(value: unknown): value is UserRole {
   return value === "USER" || value === "ADMIN";
 }
 
-export function signAccessToken(
-  user: AccessTokenPayload,
-): string {
+export function signAccessToken(user: AccessTokenPayload): string {
   return jwt.sign(
-    {
-      role: user.role,
-    },
-    JWT_SECRET!,
+    { role: user.role },
+    env.JWT_SECRET,
     {
       subject: user.id,
-      expiresIn: JWT_EXPIRES_IN as SignOptions["expiresIn"],
+      expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
       algorithm: "HS256",
     },
   );
 }
 
-export function verifyAccessToken(
-  token: string,
-): AccessTokenPayload {
-  const decoded = jwt.verify(token, JWT_SECRET!, {
+export function verifyAccessToken(token: string): AccessTokenPayload {
+  const decoded = jwt.verify(token, env.JWT_SECRET, {
     algorithms: ["HS256"],
   });
 

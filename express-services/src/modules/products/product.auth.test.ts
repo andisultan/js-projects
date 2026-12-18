@@ -2,7 +2,10 @@ import type { Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
+import { env } from "../../config/env.js";
 import app from "../../app.js";
+
+const JWT_SECRET = env.JWT_SECRET;
 
 const { createProductMock, findByIdMock } = vi.hoisted(() => ({
   createProductMock: vi.fn(),
@@ -44,7 +47,6 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-const JWT_SECRET = process.env.JWT_SECRET;
 
 if (!JWT_SECRET) {
   throw new Error("JWT_SECRET is not defined");

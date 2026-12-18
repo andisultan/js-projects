@@ -1,7 +1,8 @@
+import { env } from "./config/env.js";
 import app from "./app.js";
 
-const PORT = process.env.PORT || 3003;
-
-app.listen(PORT, () => {
-  console.log(`Server running on port http://localhost:${PORT}`);
+const server = app.listen(env.PORT, () => {
+  console.log(`Server running on port http://localhost:${env.PORT}`);
 });
+
+export default server;
