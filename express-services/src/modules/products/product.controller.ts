@@ -23,7 +23,7 @@ export const productController = {
 
   // GET /api/v1/products/:id
   getProductById: (async (_req, res) => {
-    const { id } = res.locals.validated as { id: string };
+    const { id } = res.locals.validatedParams as { id: string };
     const product = await productService.getProductById(id);
 
     sendSuccess(res, {
