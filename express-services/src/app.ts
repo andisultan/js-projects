@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
+import swaggerUi from "swagger-ui-express";
+import { swaggerSpec } from "./docs/swagger.js";
 
 // Routes modules
 import authRouter from "./modules/auth/auth.route.js";
@@ -49,6 +51,14 @@ app.use(
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/products", stockRoutes);
+
+// Swagger documentation
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec),
+);
+
 // 404 handler
 app.use(notFoundHandler);
 
