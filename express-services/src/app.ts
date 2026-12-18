@@ -7,6 +7,7 @@ import compression from "compression";
 import authRouter from "./modules/auth/auth.route.js";
 import productRoutes from "./modules/products/product.route.js";
 import healthRoutes from "./modules/health/health.route.js";
+import stockRoutes from "./modules/stock/stock.route.js";
 
 // Middlewares
 import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
@@ -47,6 +48,7 @@ app.use(
 // API routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/products", stockRoutes);
 // 404 handler
 app.use(notFoundHandler);
 
