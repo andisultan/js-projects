@@ -6,7 +6,6 @@ import { authLimiter } from "../../middlewares/rate-limit.middleware.js";
 
 const router = Router();
 
-
 /**
  * @openapi
  * /api/v1/auth/register:
@@ -15,6 +14,7 @@ const router = Router();
  *       - Authentication
  *     summary: Register a new user
  *     description: Creates a new user account. The role defaults to USER and cannot be assigned through public registration.
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -22,26 +22,18 @@ const router = Router();
  *           schema:
  *             $ref: '#/components/schemas/RegisterRequest'
  *     responses:
- *       201:
+ *       "201":
  *         description: User registered successfully.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/RegisterResponse'
- *       400:
- *         description: Invalid request body.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- *       409:
- *         description: Email is already registered.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- *       429:
- *         description: Too many registration attempts.
+ *       "400":
+ *         $ref: '#/components/responses/BadRequest'
+ *       "409":
+ *         $ref: '#/components/responses/Conflict'
+ *       "429":
+ *         $ref: '#/components/responses/TooManyRequests'
  */
 router.post(
   "/register",
@@ -49,7 +41,6 @@ router.post(
   validate(registerSchema, "body"),
   authController.register,
 );
-
 
 /**
  * @openapi
@@ -59,6 +50,7 @@ router.post(
  *       - Authentication
  *     summary: Login user
  *     description: Authenticates a user and returns a JWT access token.
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -66,26 +58,18 @@ router.post(
  *           schema:
  *             $ref: '#/components/schemas/LoginRequest'
  *     responses:
- *       200:
+ *       "200":
  *         description: Login successful.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/LoginResponse'
- *       400:
- *         description: Invalid request body.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- *       401:
- *         description: Invalid email or password.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- *       429:
- *         description: Too many login attempts.
+ *       "400":
+ *         $ref: '#/components/responses/BadRequest'
+ *       "401":
+ *         $ref: '#/components/responses/Unauthorized'
+ *       "429":
+ *         $ref: '#/components/responses/TooManyRequests'
  */
 router.post(
   "/login",

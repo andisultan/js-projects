@@ -13,7 +13,6 @@ import { validate } from "../../middlewares/validate.middleware.js";
 
 const router = Router();
 
-
 /**
  * @openapi
  * /api/v1/products:
@@ -22,6 +21,7 @@ const router = Router();
  *       - Products
  *     summary: Get all products
  *     description: Retrieve products with pagination, search, sorting, and ordering.
+ *     security: []
  *     parameters:
  *       - in: query
  *         name: page
@@ -58,25 +58,20 @@ const router = Router();
  *           default: desc
  *         description: Sort direction.
  *     responses:
- *       200:
+ *       "200":
  *         description: Products retrieved successfully.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ProductListResponse'
- *       400:
- *         description: Invalid query parameters.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *       "400":
+ *         $ref: '#/components/responses/BadRequest'
  */
 router.get(
   "/",
   validate(productQuerySchema, "query"),
   productController.getAllProducts,
 );
-
 
 /**
  * @openapi
@@ -86,6 +81,7 @@ router.get(
  *       - Products
  *     summary: Get product by ID
  *     description: Retrieve a single product using its UUID.
+ *     security: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -95,23 +91,22 @@ router.get(
  *           format: uuid
  *         description: Product UUID.
  *     responses:
- *       200:
+ *       "200":
  *         description: Product retrieved successfully.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ProductResponse'
- *       400:
- *         description: Invalid product ID.
- *       404:
- *         description: Product not found.
+ *       "400":
+ *         $ref: '#/components/responses/BadRequest'
+ *       "404":
+ *         $ref: '#/components/responses/NotFound'
  */
 router.get(
   "/:id",
   validate(productParamsSchema, "params", "validatedParams"),
   productController.getProductById,
 );
-
 
 /**
  * @openapi
@@ -130,18 +125,18 @@ router.get(
  *           schema:
  *             $ref: '#/components/schemas/CreateProductRequest'
  *     responses:
- *       201:
+ *       "201":
  *         description: Product created successfully.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ProductResponse'
- *       400:
- *         description: Invalid request body.
- *       401:
- *         description: Authentication required or invalid token.
- *       403:
- *         description: Admin permission required.
+ *       "400":
+ *         $ref: '#/components/responses/BadRequest'
+ *       "401":
+ *         $ref: '#/components/responses/Unauthorized'
+ *       "403":
+ *         $ref: '#/components/responses/Forbidden'
  */
 router.post(
   "/",
@@ -150,7 +145,6 @@ router.post(
   validate(createProductSchema, "body"),
   productController.createProduct,
 );
-
 
 /**
  * @openapi
@@ -169,6 +163,7 @@ router.post(
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Product UUID.
  *     requestBody:
  *       required: true
  *       content:
@@ -176,20 +171,20 @@ router.post(
  *           schema:
  *             $ref: '#/components/schemas/UpdateProductRequest'
  *     responses:
- *       200:
+ *       "200":
  *         description: Product updated successfully.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ProductResponse'
- *       400:
- *         description: Invalid product ID or request body.
- *       401:
- *         description: Authentication required or invalid token.
- *       403:
- *         description: Admin permission required.
- *       404:
- *         description: Product not found.
+ *       "400":
+ *         $ref: '#/components/responses/BadRequest'
+ *       "401":
+ *         $ref: '#/components/responses/Unauthorized'
+ *       "403":
+ *         $ref: '#/components/responses/Forbidden'
+ *       "404":
+ *         $ref: '#/components/responses/NotFound'
  */
 router.patch(
   "/:id",
@@ -199,7 +194,6 @@ router.patch(
   validate(updateProductSchema, "body"),
   productController.updateProduct,
 );
-
 
 /**
  * @openapi
@@ -218,6 +212,7 @@ router.patch(
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Product UUID.
  *     requestBody:
  *       required: true
  *       content:
@@ -225,20 +220,20 @@ router.patch(
  *           schema:
  *             $ref: '#/components/schemas/ReplaceProductRequest'
  *     responses:
- *       200:
+ *       "200":
  *         description: Product replaced successfully.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ProductResponse'
- *       400:
- *         description: Invalid product ID or request body.
- *       401:
- *         description: Authentication required or invalid token.
- *       403:
- *         description: Admin permission required.
- *       404:
- *         description: Product not found.
+ *       "400":
+ *         $ref: '#/components/responses/BadRequest'
+ *       "401":
+ *         $ref: '#/components/responses/Unauthorized'
+ *       "403":
+ *         $ref: '#/components/responses/Forbidden'
+ *       "404":
+ *         $ref: '#/components/responses/NotFound'
  */
 router.put(
   "/:id",
@@ -248,7 +243,6 @@ router.put(
   validate(replaceProductSchema, "body"),
   productController.replaceProduct,
 );
-
 
 /**
  * @openapi
@@ -267,17 +261,18 @@ router.put(
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Product UUID.
  *     responses:
- *       204:
+ *       "204":
  *         description: Product deleted successfully.
- *       400:
- *         description: Invalid product ID.
- *       401:
- *         description: Authentication required or invalid token.
- *       403:
- *         description: Admin permission required.
- *       404:
- *         description: Product not found.
+ *       "400":
+ *         $ref: '#/components/responses/BadRequest'
+ *       "401":
+ *         $ref: '#/components/responses/Unauthorized'
+ *       "403":
+ *         $ref: '#/components/responses/Forbidden'
+ *       "404":
+ *         $ref: '#/components/responses/NotFound'
  */
 router.delete(
   "/:id",

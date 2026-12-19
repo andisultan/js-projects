@@ -15,6 +15,11 @@ const swaggerOptions: swaggerJsdoc.Options = {
         description: "Local development server",
       },
     ],
+    security: [
+      {
+        bearerAuth: [],
+      },
+    ],
     components: {
       securitySchemes: {
         bearerAuth: {
@@ -24,7 +29,115 @@ const swaggerOptions: swaggerJsdoc.Options = {
           description: "Enter your JWT access token.",
         },
       },
+      responses: {
+        BadRequest: {
+          description: "Invalid request parameters or body.",
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/ErrorResponse",
+              },
+            },
+          },
+        },
+
+        Unauthorized: {
+          description: "Authentication is required or the access token is invalid.",
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/ErrorResponse",
+              },
+            },
+          },
+        },
+
+        Forbidden: {
+          description: "The authenticated user does not have permission.",
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/ErrorResponse",
+              },
+            },
+          },
+        },
+
+        NotFound: {
+          description: "The requested resource was not found.",
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/ErrorResponse",
+              },
+            },
+          },
+        },
+
+        Conflict: {
+          description: "The request conflicts with the current resource state.",
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/ErrorResponse",
+              },
+            },
+          },
+        },
+
+        TooManyRequests: {
+          description: "Too many requests. Please try again later.",
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/ErrorResponse",
+              },
+            },
+          },
+        },
+      },
       schemas: {
+        HealthLiveResponse: {
+          type: "object",
+          required: ["success", "message"],
+          properties: {
+            success: {
+              type: "boolean",
+              example: true,
+            },
+            message: {
+              type: "string",
+              example: "Application is alive",
+            },
+          },
+        },
+
+        HealthReadyResponse: {
+          type: "object",
+          required: ["success", "message", "checks"],
+          properties: {
+            success: {
+              type: "boolean",
+              example: true,
+            },
+            message: {
+              type: "string",
+              example: "Application is ready",
+            },
+            checks: {
+              type: "object",
+              required: ["database"],
+              properties: {
+                database: {
+                  type: "string",
+                  enum: ["connected", "unavailable"],
+                  example: "connected",
+                },
+              },
+            },
+          },
+        },
+        
         PublicUser: {
           type: "object",
           required: [
@@ -80,11 +193,14 @@ const swaggerOptions: swaggerJsdoc.Options = {
             email: {
               type: "string",
               format: "email",
+              maxLength: 255,
               example: "john@example.com",
             },
             password: {
               type: "string",
               format: "password",
+              minLength: 1,
+              maxLength: 72,
               example: "StrongPassword123",
             },
           },
@@ -92,6 +208,7 @@ const swaggerOptions: swaggerJsdoc.Options = {
 
         RegisterResponse: {
           type: "object",
+          required: ["success", "message", "data"],
           properties: {
             success: { type: "boolean", example: true },
             message: { type: "string", example: "User registered successfully" },
@@ -103,6 +220,7 @@ const swaggerOptions: swaggerJsdoc.Options = {
 
         LoginResponse: {
           type: "object",
+          required: ["success", "message", "data"],
           properties: {
             success: { type: "boolean", example: true },
             message: { type: "string", example: "Login successful" },
@@ -125,16 +243,56 @@ const swaggerOptions: swaggerJsdoc.Options = {
             },
           },
         },
+        
+        ErrorDetail: {
+          type: "object",
+          properties: {
+            field: {
+              type: "string",
+              example: "email",
+            },
+            message: {
+              type: "string",
+              example: "Invalid email address",
+            },
+          },
+        },
 
         ErrorResponse: {
           type: "object",
+          required: ["success", "message", "error"],
           properties: {
-            success: { type: "boolean", example: false },
-            message: { type: "string", example: "Invalid email or password" },
+            success: {
+              type: "boolean",
+              example: false,
+            },
+            message: {
+              type: "string",
+              example: "Validation failed",
+            },
             error: {
               type: "object",
+              required: ["code"],
               properties: {
-                code: { type: "string", example: "INVALID_CREDENTIALS" },
+                code: {
+                  type: "string",
+                  example: "VALIDATION_ERROR",
+                },
+                details: {
+                  type: "array",
+                  items: {
+                    $ref: "#/components/schemas/ErrorDetail",
+                  },
+                },
+              },
+            },
+            meta: {
+              type: "object",
+              properties: {
+                requestId: {
+                  type: "string",
+                  format: "uuid",
+                },
               },
             },
           },
@@ -155,7 +313,8 @@ const swaggerOptions: swaggerJsdoc.Options = {
             },
             price: {
               type: "number",
-              format: "double",
+              minimum: 0,
+              exclusiveMinimum: true,
               example: 750000,
             },
             stock: {
@@ -290,7 +449,7 @@ const swaggerOptions: swaggerJsdoc.Options = {
 
         StockMovement: {
           type: "object",
-          required: ["id", "productId", "type", "quantity", "note", "createdAt"],
+          required: ["id", "productId", "type", "quantity", "createdAt"],
           properties: {
             id: {
               type: "string",
