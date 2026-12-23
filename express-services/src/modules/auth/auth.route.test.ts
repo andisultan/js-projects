@@ -21,7 +21,6 @@ beforeEach(() => {
 });
 
 describe("Authentication API", () => {
-  
     describe("POST /api/v1/auth/register", () => {
         it("should register a new user successfully", async () => {
             const user = {
@@ -154,5 +153,4 @@ describe("Authentication API", () => {
             expect(response.status).toBe(401);
         });
     });
-
 });

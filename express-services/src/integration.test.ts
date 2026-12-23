@@ -41,6 +41,11 @@ describe("API Integration Tests", () => {
 
   beforeAll(async () => {
     await prisma.$executeRawUnsafe(`
+      DROP TRIGGER IF EXISTS stock_movement_test_failure
+      ON public.stock_movements
+    `);
+
+    await prisma.$executeRawUnsafe(`
       CREATE OR REPLACE FUNCTION public.fail_stock_movement_for_test()
       RETURNS trigger
       LANGUAGE plpgsql

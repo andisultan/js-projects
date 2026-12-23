@@ -1,13 +1,7 @@
 import { Prisma } from "../../generated/prisma/client.js";
 import type { Product as PrismaProduct } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
-
-import type {
-  Product,
-  CreateProductInput,
-  UpdateProductInput,
-  ProductQuery,
-} from "./product.types.js";
+import type { Product, CreateProductInput, UpdateProductInput, ProductQuery } from "./product.types.js";
 
 // Convert Prisma Decimal into JavaScript number
 function toProduct(product: PrismaProduct): Product {
